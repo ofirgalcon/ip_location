@@ -2,6 +2,7 @@ type: scrollbox
 widget_id: ip_location-city-scrollbox-widget
 api_url: /module/ip_location/get_list/city
 i18n_title: ip_location.widget.city_title
+i18n_tooltip: "IP location city distribution. city name and count."
 icon: fa-home
 listing_link: /show/listing/ip_location/ip_location
 search_key: label

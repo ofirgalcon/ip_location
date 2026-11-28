@@ -24,19 +24,17 @@ Configuration
 This module uses the [ipinfo.io](https://ipinfo.io/) API to gather location data. You will need to:
 
 1. Register for an API token at <https://ipinfo.io/>
-2. Create a plist file at `/Library/Preferences/com.gal.iplocation.plist` with your token:
+2. Store the token in a preferences plist (client script Version 2+):
 
    ```bash
-   sudo defaults write /Library/Preferences/com.gal.iplocation.plist Token "your_token_here"
+   sudo defaults write /Library/Preferences/com.ofirgalcon.ip_location.plist Token "your_token_here"
    ```
 
-3. Deploy the script to your managed clients:
-   ```bash
-   # Copy the script to your Munki repository
-   cp ip_location.sh /path/to/munki/repo/scripts/
-   ```
+   Legacy installs that already use `/Library/Preferences/com.gal.iplocation.plist` keep working; the script reads Token/LastIP from that file if the new domain has no Token yet.
 
-4. Add the script to your Munki manifests or use a management tool to deploy it.
+3. Deploy the script to your managed clients (or rebuild/redistribute the MunkiReport client package so `scripts/ip_location.sh` is installed).
+
+4. Enable the `ip_location` module on the server and run migrations.
 
 How It Works
 ---
@@ -111,7 +109,7 @@ Troubleshooting
 
 **API errors**: Verify your ipinfo.io token is valid and has sufficient quota.
 
-**Permission errors**: The script needs to write to `/Library/Preferences/com.gal.iplocation.plist` for caching.
+**Permission errors**: The script needs to read the Token and write `LastIP` under `/Library/Preferences/com.ofirgalcon.ip_location.plist` (or the legacy `com.gal.iplocation` plist if that is where the Token still lives).
 
 Testing
 ---

@@ -1,3 +1,4 @@
+icon: fa-map-marker
 client_tabs:
     ip_location:
         view: ip_location_tab

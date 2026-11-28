@@ -1,6 +1,7 @@
 {
-    "name": "munkireport/ip_location",
-    "description": "Module for munkireport.",
+    "name": "ofirgalcon/ip_location",
+    "description": "IP location module for MunkiReport (ipinfo.io).",
     "license": "MIT",
-    "version": "1.1.0"
+    "version": "1.2.0",
+    "homepage": "https://github.com/ofirgalcon/ip_location"
 }

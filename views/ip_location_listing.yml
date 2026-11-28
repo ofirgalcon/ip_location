@@ -7,6 +7,8 @@ table:
         tab_link: ip_location
     -   column: reportdata.serial_number
         i18n_header: serial
+    -   column: reportdata.long_username
+        i18n_header: username
     -   column: ip_location.ip
         i18n_header: ip_location.column.ip
     # -   column: ip_location.hostname
