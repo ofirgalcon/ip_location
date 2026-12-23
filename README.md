@@ -1,14 +1,16 @@
 IP Location Module
 ==============
 
-Provides IP location information for clients (city, region, country, coordinates, ISP, timezone). **Geolocation runs on the MunkiReport server**; clients only report their WAN **IPv4** (IPv6-only WANs are not supported).
+MunkiReport **5.x** module: IP location for clients (city, region, country, coordinates, ISP, timezone). **Geolocation runs on the MunkiReport server**; clients only report their WAN **IPv4** (IPv6-only WANs are not supported).
 
-Data is on the IP Location client tab, listing, and map report widgets.
+Data appears on the IP Location client tab, listing, and map report widgets.
+
+Works on a stock MunkiReport 5.x install — no custom core patches required.
 
 Installation
 ---
 
-1. Copy the module into `local/modules/` (or install via Composer).
+1. Install into `local/modules/ip_location` (or `composer require ofirgalcon/ip_location` with your local Composer workflow).
 2. Run migrations:
    ```bash
    php /path/to/munkireport/please migrate
@@ -85,10 +87,55 @@ curl -X POST 'https://your-mr-host/index.php?/module/ip_location/backfill_geo' \
 
 ### Leaflet maps (fleet + client tab)
 
-Maps need [Leaflet](https://leafletjs.com/) plus MarkerCluster / heat plugins.
+Maps need:
 
-1. **Default:** if `public/assets/leaflet/leaflet.js` is missing, the module loads pinned builds from jsDelivr CDN (works on stock MunkiReport 5.x).
-2. **Optional offline / CSP:** copy this module’s `assets/leaflet/` tree into your install’s `public/assets/leaflet/` (or vendor the same files there). Local files are preferred when present.
+| Library | Role |
+|---|---|
+| [Leaflet](https://leafletjs.com/) 1.9.x | Base map |
+| [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster) | Cluster counters |
+| [leaflet.heat](https://github.com/Leaflet/Leaflet.heat) | Heatmap toggle |
+
+#### Option A — CDN (default, no install)
+
+If `public/assets/leaflet/leaflet.js` is **not** on the server, the module loads pinned builds from jsDelivr automatically. Nothing to copy. Requires the browser to reach `cdn.jsdelivr.net` (or your CSP allowlist for that host).
+
+#### Option B — Local files (offline / strict CSP)
+
+1. From this module (after install), copy the bundled tree into the MunkiReport web root:
+
+   ```bash
+   cp -R /path/to/munkireport/local/modules/ip_location/assets/leaflet \
+         /path/to/munkireport/public/assets/leaflet
+   ```
+
+   Or, if you installed via Composer into `vendor/ofirgalcon/ip_location`:
+
+   ```bash
+   cp -R /path/to/munkireport/vendor/ofirgalcon/ip_location/assets/leaflet \
+         /path/to/munkireport/public/assets/leaflet
+   ```
+
+2. Confirm this layout exists:
+
+   ```text
+   public/assets/leaflet/
+     leaflet.js
+     leaflet.css
+     leaflet.markercluster.js
+     MarkerCluster.css
+     MarkerCluster.Default.css
+     leaflet-heat.js
+     images/
+       marker-icon.png
+       marker-icon-2x.png
+       marker-shadow.png
+       layers.png
+       layers-2x.png
+   ```
+
+3. When `public/assets/leaflet/leaflet.js` is present, the module uses those files and does **not** call the CDN.
+
+You can also assemble the same tree yourself from the upstream releases (versions should match what `lib/leaflet_assets.php` pins for the CDN path: Leaflet **1.9.4**, MarkerCluster **1.5.3**, leaflet.heat **0.2.0**).
 
 ### Server map tiles (Tracestrack)
 
