@@ -1,4 +1,5 @@
 i18n_title: ip_location.listing.title
+js_link: module/ip_location/js/ip_location
 not_null_column: ip
 table:
     -   column: machine.computer_name
@@ -27,6 +28,11 @@ table:
         i18n_header: ip_location.column.organization
     -   column: ip_location.timezone
         i18n_header: ip_location.column.timezone
+    -   column: ip_location.provider
+        i18n_header: ip_location.column.provider
+    -   column: ip_location.geo_applied_at
+        i18n_header: ip_location.column.geo_applied_at
+        formatter: ipLocationGeoApplied
     -   column: ip_location.last_update
         i18n_header: ip_location.column.last_update
         formatter: timestampToMoment

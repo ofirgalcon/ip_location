@@ -20,6 +20,7 @@ class Ip_location_model extends Eloquent
       'postal_code',
       'timezone',
       'last_update',
-
+      'provider',
+      'geo_applied_at',
     ];
 }

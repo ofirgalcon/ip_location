@@ -1,4 +1,6 @@
 row1:
+    ip_location_map: {  }
+row2:
     ip_location_city: {  }
     ip_location_region: {  }
     ip_location_country: {  }

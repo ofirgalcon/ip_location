@@ -1,6 +1,6 @@
 <?php
 
-// Database seeder — shapes match ipinfo.io responses used by scripts/ip_location.sh
+// Database seeder — shapes match server-resolved geo (ipinfo / maxmind-geolite).
 // Uses major cities + fictional ISP labels only (no real customer hostnames/orgs).
 
 /** @var \Illuminate\Database\Eloquent\Factory $factory */
@@ -141,6 +141,8 @@ $factory->define(Ip_location_model::class, function (Faker\Generator $faker) {
         $hostname = 'N/A';
     }
 
+    $lastIpChange = (int) $faker->dateTimeBetween('-6 months')->format('U');
+
     return [
         'ip' => $ip,
         'hostname' => $hostname,
@@ -151,6 +153,8 @@ $factory->define(Ip_location_model::class, function (Faker\Generator $faker) {
         'organization' => $profile['organization'],
         'postal_code' => $profile['postal_code'],
         'timezone' => $profile['timezone'],
-        'last_update' => $faker->dateTimeBetween('-6 months')->format('U'),
+        'last_update' => $lastIpChange,
+        'provider' => $faker->randomElement(['ipinfo', 'maxmind-geolite']),
+        'geo_applied_at' => $lastIpChange,
     ];
 });

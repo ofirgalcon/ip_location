@@ -1,4 +1,8 @@
 icon: fa-map-marker
+admin_pages:
+    admin:
+        view: ip_location_admin
+        i18n: ip_location.admin.title
 client_tabs:
     ip_location:
         view: ip_location_tab
@@ -13,6 +17,8 @@ reports:
         view: ip_location_report
         i18n: ip_location.report.title
 widgets:
+    ip_location_map:
+        view: ip_location_map_widget
     ip_location_city:
         view: ip_location_city_widget
     ip_location_region:
