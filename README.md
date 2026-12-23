@@ -51,8 +51,11 @@ IP_LOCATION_DEVICE_TTL_DAYS=30
 IP_LOCATION_API_DAILY_BUDGET=800
 IP_LOCATION_SERIAL_RESOLVE_CAP=20
 
-# Transition only — accept fat-client geo when server provider/creds are missing
-# (true / TRUE / 1 / yes / on — read as string then FILTER_VALIDATE_BOOLEAN)
+# Temporary only (old fat clients). Leave unset/false for normal installs.
+# When the server has no provider/credentials, clients still upload an IP;
+# city/coords from the Mac are ignored unless you set this to true so a
+# short cutover can keep showing locations until server-side geo is ready.
+# Accepted values: true, 1, yes, on (any case).
 # IP_LOCATION_ALLOW_CLIENT_GEO=true
 ```
 

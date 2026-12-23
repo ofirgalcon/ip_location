@@ -141,11 +141,9 @@ class Ip_location_processor extends Processor
     }
 
     /**
-     * When server provider/creds missing: IP-only by default.
-     * Opt-in fat client geo with IP_LOCATION_ALLOW_CLIENT_GEO=true (transition only).
-     *
-     * Read as a string then FILTER_VALIDATE_BOOLEAN — this app's env() with a
-     * boolean default only accepts TRUE/1, so README lowercase true would never enable.
+     * Server has no provider/creds: store IP only by default.
+     * IP_LOCATION_ALLOW_CLIENT_GEO=true temporarily accepts city/coords from
+     * old fat clients during cutover (env string → FILTER_VALIDATE_BOOLEAN).
      */
     private function storeFatClientFallback(array $parsed, string $clientIp, $existing, Ip_location_resolver $resolver): void
     {
