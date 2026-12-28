@@ -10,7 +10,7 @@ Works on a stock MunkiReport 5.x install — no custom core patches required.
 Installation
 ---
 
-1. Install into `local/modules/ip_location` (or `composer require ofirgalcon/ip_location` with your local Composer workflow).
+1. Install into `local/modules/ip_location` (or `composer require ofirgalcon/ip_location` with your local Composer workflow — stock MunkiReport 5 does not scan `vendor/ofirgalcon` by default, so copy/link the package into `local/modules/ip_location` or add its vendor path to `MODULE_SEARCH_PATHS`). Add `ip_location` to `MODULES` in `.env`.
 2. Run migrations:
    ```bash
    php /path/to/munkireport/please migrate
@@ -66,6 +66,7 @@ Move any former Mac plist `Token` / `AccountID` into `.env`. Client prefs are un
 - **IP cache** (`ip_location_geo_cache`): one resolve per unique WAN IP; shared by all devices on that NAT. Cache hits require matching `provider`. Explicit `IP_LOCATION_CACHE_TTL_DAYS=0` disables cache freshness (and TTL jitter) for tests.
 - **Device TTL**: after N days the server re-applies geo even if the IP is unchanged (0 API calls when the IP cache is still fresh). Device skip also requires a warm IP cache so a shorter cache TTL cannot leave rows stuck. Explicit `IP_LOCATION_DEVICE_TTL_DAYS=0` means re-apply on every check-in (test mode).
 - **Last IP Change** (`last_update`): only updates when the WAN IP changes — not on geo-only refreshes (`geo_applied_at`).
+- **Failed resolve:** if a resolve fails for a *changed* IP, stale device geo is cleared; if it fails for the *same* IP on refresh, existing geo is preserved. A missing city right after an IP change usually means the provider lookup failed, not that the client stopped reporting.
 - **Daily budget**: shared by check-in resolves and admin backfill (default 800). Important for MaxMind’s 1,000/day cap.
 - **Transient backoff**: after 429 / 5xx / network / billing (e.g. MaxMind 402), the fleet pauses new API calls for 15 minutes so an outage does not burn the daily budget. IP-level misses still use the 1-hour negative cache.
 - **Per-serial API cap**: default 20 API-backed resolves per serial per UTC day (cache hits do not count); consumed under a named lock on MySQL/MariaDB.
@@ -102,7 +103,7 @@ Maps need:
 
 If `public/assets/leaflet/leaflet.js` is **not** on the server, the module loads pinned builds from jsDelivr automatically. Nothing to copy. Requires the browser to reach `cdn.jsdelivr.net` (or your CSP allowlist for that host).
 
-#### Option B — Local files (offline / strict CSP)
+#### Option B — Local files (CDN-free libraries; map tiles still external)
 
 1. From this module (after install), copy the bundled tree into the MunkiReport web root:
 
@@ -138,6 +139,8 @@ If `public/assets/leaflet/leaflet.js` is **not** on the server, the module loads
 
 3. When `public/assets/leaflet/leaflet.js` is present, the module uses those files and does **not** call the CDN.
 
+Local Leaflet files remove the library CDN dependency only. Map tiles still load from Tracestrack (or the OpenStreetMap fallback) in the browser, so strict CSP/air-gapped use must allow those tile hosts — and the Tracestrack API key is visible to any browser that loads the map (it is not a server-side secret).
+
 You can also assemble the same tree yourself from the upstream releases (versions should match what `lib/leaflet_assets.php` pins for the CDN path: Leaflet **1.9.4**, MarkerCluster **1.5.3**, leaflet.heat **0.2.0**).
 
 ### Server map tiles (Tracestrack)
@@ -153,7 +156,7 @@ Without it, maps fall back to OpenStreetMap. Restrict the key’s referers to yo
 How It Works
 ---
 
-1. **Client (VERSION 8)**: discovers WAN IPv4 and writes `ip` + `collected_at` every run (so uploads are not skipped by hash_check). If discovery fails, rewrites with the previous IP when known.
+1. **Client (VERSION 8)**: discovers WAN IPv4 and writes `ip` + `collected_at` every successful run (so uploads are not skipped by hash_check). Discovery tries HTTPS IP-echo services (`ifconfig.co`, `icanhazip.com`, `api.ipify.org`) and a direct OpenDNS query (`myip.opendns.com`); if all methods fail it rewrites with the previous IP when known, otherwise exits without a new report. Networks that block all of these will show a stale IP, or no report on first run.
 2. **Server processor**: validates the client-discovered WAN; logs (does not overwrite) if the check-in peer differs; resolves via cache or the chosen provider API; writes `ip_location` (never blanks existing geo just because the thin payload omits city fields).
 3. **Widgets / listing / map**: city, `location`, timezone, plus listing columns for `provider` and `geo_applied_at`.
 
@@ -200,4 +203,5 @@ Troubleshooting
 - **No city after thin client**: confirm `.env` provider + credentials, run migrate, check PHP error log for `ip_location:`.
 - **Quota / 429**: lower traffic via cache; wait for the next UTC day budget window; inspect MaxMind or ipinfo dashboards.
 - **Wrong city after provider switch**: expected until cache/device rows refresh for the new provider; run `backfill_geo`.
-- **Force client rewrite**: clients always rewrite the cache file each run (VERSION 8).
+- **Force client rewrite**: VERSION 8 clients rewrite the cache on each successful run (discovery failure rewrites with the previous IP if known, otherwise writes no new report), so a changed `collected_at` does not prove discovery succeeded.
+- **No city / stale pin on a restricted network**: allow the HTTPS IP-echo hosts and the OpenDNS fallback above, then confirm the server provider configuration in the admin panel and the PHP error log.
