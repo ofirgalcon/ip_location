@@ -1,14 +1,13 @@
 <?php
-require_once dirname(__DIR__) . '/lib/leaflet_assets.php';
-$leaflet = ip_location_leaflet_assets();
+$leafletBase = conf('subdirectory') . 'assets/leaflet/';
 $tracestrackKey = trim((string) env('TRACESTRACK_API_KEY', ''));
 if ($tracestrackKey !== '' && ! preg_match('/^[A-Za-z0-9_-]+$/', $tracestrackKey)) {
     $tracestrackKey = '';
 }
 ?>
-<link rel="stylesheet" href="<?= htmlspecialchars($leaflet['css'], ENT_QUOTES, 'UTF-8') ?>">
-<link rel="stylesheet" href="<?= htmlspecialchars($leaflet['cluster_css'], ENT_QUOTES, 'UTF-8') ?>">
-<link rel="stylesheet" href="<?= htmlspecialchars($leaflet['cluster_default_css'], ENT_QUOTES, 'UTF-8') ?>">
+<link rel="stylesheet" href="<?= htmlspecialchars($leafletBase, ENT_QUOTES, 'UTF-8') ?>leaflet.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($leafletBase, ENT_QUOTES, 'UTF-8') ?>MarkerCluster.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($leafletBase, ENT_QUOTES, 'UTF-8') ?>MarkerCluster.Default.css">
 
 <div class="col-sm-12">
     <div class="panel panel-default" id="ip-location-map-widget">
@@ -32,9 +31,9 @@ if ($tracestrackKey !== '' && ! preg_match('/^[A-Za-z0-9_-]+$/', $tracestrackKey
     </div>
 </div>
 
-<script src="<?= htmlspecialchars($leaflet['js'], ENT_QUOTES, 'UTF-8') ?>"></script>
-<script src="<?= htmlspecialchars($leaflet['cluster_js'], ENT_QUOTES, 'UTF-8') ?>"></script>
-<script src="<?= htmlspecialchars($leaflet['heat_js'], ENT_QUOTES, 'UTF-8') ?>"></script>
+<script src="<?= htmlspecialchars($leafletBase, ENT_QUOTES, 'UTF-8') ?>leaflet.js"></script>
+<script src="<?= htmlspecialchars($leafletBase, ENT_QUOTES, 'UTF-8') ?>leaflet.markercluster.js"></script>
+<script src="<?= htmlspecialchars($leafletBase, ENT_QUOTES, 'UTF-8') ?>leaflet-heat.js"></script>
 <script>
 $(document).on('appReady', function() {
     var $panel = $('#ip-location-map-widget');
@@ -47,7 +46,7 @@ $(document).on('appReady', function() {
         return;
     }
 
-    L.Icon.Default.imagePath = <?= json_encode($leaflet['image_path'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    L.Icon.Default.imagePath = <?= json_encode($leafletBase . 'images/', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 
     var mapEl = document.getElementById('ip-location-map');
     if (!mapEl || mapEl._ipLocationMap) {
@@ -200,8 +199,37 @@ $(document).on('appReady', function() {
     var viewportMoveBound = false;
     var lastViewportKey = '';
 
+    // ISO alpha-2 → localized name for popups (DB stores codes).
+    var countryDisplayNames = null;
+    try {
+        if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
+            var locale = (typeof i18n !== 'undefined' && i18n.lng) ? i18n.lng() : 'en';
+            countryDisplayNames = new Intl.DisplayNames([locale, 'en'], { type: 'region' });
+        }
+    } catch (err) {
+        countryDisplayNames = null;
+    }
+
+    var countryLabel = function(code) {
+        if (!code || code === 'N/A') {
+            return '';
+        }
+        var c = String(code).trim().toUpperCase();
+        if (countryDisplayNames && /^[A-Z]{2}$/.test(c)) {
+            try {
+                var name = countryDisplayNames.of(c);
+                if (name) {
+                    return name;
+                }
+            } catch (err) {
+                // fall through
+            }
+        }
+        return String(code);
+    };
+
     var placeLine = function(row) {
-        return [row.city, row.region, row.country]
+        return [row.city, row.region, countryLabel(row.country)]
             .filter(function(part) {
                 return part && part !== 'N/A';
             })
@@ -302,6 +330,8 @@ $(document).on('appReady', function() {
         maxClusterRadius: clusterRadiusForZoom,
         clusterPane: 'ipLocationClusterPane',
         showCoverageOnHover: false,
+        // Default (1) targets ~25px pins; our ~152px device chips need more leg room.
+        spiderfyDistanceMultiplier: 4,
         iconCreateFunction: function(clusterGroup) {
             var childCount = clusterGroup.getChildCount();
             var sizeClass = ' marker-cluster-';
@@ -764,7 +794,7 @@ $(document).on('appReady', function() {
             clockBtn.setAttribute('data-toggle', 'tooltip');
             clockBtn.setAttribute('data-placement', 'left');
             clockBtn.setAttribute('title', i18n.t('ip_location.widget.map_clock_tooltip'));
-            clockBtn.innerHTML = '<i class="fa fa-clock-o"></i>';
+            clockBtn.innerHTML = '<i class="fa fa-clock"></i>';
             L.DomEvent.disableClickPropagation(div);
             L.DomEvent.on(focusBtn, 'click', function(e) {
                 L.DomEvent.preventDefault(e);
@@ -1056,7 +1086,7 @@ $(document).on('appReady', function() {
             ipClockLabel: null,
             ipClockOn: false
         });
-        marker.bindPopup(buildPopup(row));
+        marker.bindPopup(buildPopup(row), { maxWidth: 360, minWidth: 220 });
         bindMarkerPopupIcon(marker);
         // Fallback only when map data omitted img_url for this serial.
         if (serial && !Object.prototype.hasOwnProperty.call(iconUrlCache, serial)) {
@@ -1526,8 +1556,8 @@ $(document).on('appReady', function() {
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    min-width: 160px;
-    max-width: 280px;
+    min-width: 220px;
+    max-width: 360px;
 }
 .ip-location-map-popup-text {
     flex: 1 1 auto;
@@ -1541,7 +1571,7 @@ $(document).on('appReady', function() {
     object-fit: contain;
     margin-left: auto;
 }
-/* Dark themes may inherit light body text — unreadable on yellow/green clusters */
+
 #ip-location-map .marker-cluster div,
 #ip-location-map .marker-cluster span {
     color: #111 !important;

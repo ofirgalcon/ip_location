@@ -8,18 +8,20 @@
                 <span data-i18n="ip_location.admin.title"></span>
             </h3>
             <button type="button" id="ip-loc-refresh" class="btn btn-default btn-xs"
-                    data-toggle="tooltip" data-placement="top"
+                    data-toggle="tooltip" data-placement="bottom"
                     data-i18n="[title]ip_location.admin.refresh_tip">
                 <i class="fa fa-refresh"></i>
                 <span data-i18n="ip_location.admin.refresh"></span>
             </button>
             <button type="button" id="ip-loc-backfill" class="btn btn-primary btn-xs"
-                    data-toggle="tooltip" data-placement="top"
+                    data-toggle="tooltip" data-placement="bottom"
                     data-i18n="[title]ip_location.admin.backfill_tip">
                 <i class="fa fa-cloud-download"></i>
                 <span data-i18n="ip_location.admin.backfill"></span>
             </button>
-            <label class="ip-loc-limit-label">
+            <label class="ip-loc-limit-label"
+                   data-toggle="tooltip" data-placement="bottom"
+                   data-i18n="[title]ip_location.admin.limit_tip">
                 <span data-i18n="ip_location.admin.limit"></span>
                 <select id="ip-loc-limit" class="form-control input-sm">
                     <option value="5">5</option>
@@ -30,7 +32,7 @@
                 </select>
             </label>
             <label class="ip-loc-loop-label"
-                   data-toggle="tooltip" data-placement="top"
+                   data-toggle="tooltip" data-placement="bottom"
                    data-i18n="[title]ip_location.admin.loop_tip">
                 <input type="checkbox" id="ip-loc-loop" checked>
                 <span data-i18n="ip_location.admin.loop"></span>
@@ -53,7 +55,8 @@
         <div class="col-md-6">
             <div class="panel panel-default">
                 <div class="panel-heading">
-                    <h3 class="panel-title" data-i18n="ip_location.admin.service"></h3>
+                    <h3 class="panel-title" data-toggle="tooltip" data-placement="top"
+                        data-i18n="ip_location.admin.service;[title]ip_location.admin.service_tip"></h3>
                 </div>
                 <div class="panel-body" style="padding:0;">
                     <table class="table table-striped table-condensed" id="ip-loc-service" style="margin:0;">
@@ -63,7 +66,8 @@
             </div>
             <div class="panel panel-default">
                 <div class="panel-heading">
-                    <h3 class="panel-title" data-i18n="ip_location.admin.budget"></h3>
+                    <h3 class="panel-title" data-toggle="tooltip" data-placement="top"
+                        data-i18n="ip_location.admin.budget;[title]ip_location.admin.budget_tip"></h3>
                 </div>
                 <div class="panel-body" style="padding:0;">
                     <table class="table table-striped table-condensed" id="ip-loc-budget" style="margin:0;">
@@ -75,7 +79,8 @@
         <div class="col-md-6">
             <div class="panel panel-default">
                 <div class="panel-heading">
-                    <h3 class="panel-title" data-i18n="ip_location.admin.cache"></h3>
+                    <h3 class="panel-title" data-toggle="tooltip" data-placement="top"
+                        data-i18n="ip_location.admin.cache;[title]ip_location.admin.cache_tip"></h3>
                 </div>
                 <div class="panel-body" style="padding:0;">
                     <table class="table table-striped table-condensed" id="ip-loc-cache" style="margin:0;">
@@ -85,7 +90,8 @@
             </div>
             <div class="panel panel-default">
                 <div class="panel-heading">
-                    <h3 class="panel-title" data-i18n="ip_location.admin.devices"></h3>
+                    <h3 class="panel-title" data-toggle="tooltip" data-placement="top"
+                        data-i18n="ip_location.admin.devices;[title]ip_location.admin.devices_tip"></h3>
                 </div>
                 <div class="panel-body" style="padding:0;">
                     <table class="table table-striped table-condensed" id="ip-loc-devices" style="margin:0;">
@@ -100,7 +106,8 @@
         <div class="col-md-12">
             <div class="panel panel-default">
                 <div class="panel-heading">
-                    <h3 class="panel-title" data-i18n="ip_location.admin.actions"></h3>
+                    <h3 class="panel-title" data-toggle="tooltip" data-placement="top"
+                        data-i18n="ip_location.admin.actions;[title]ip_location.admin.actions_tip"></h3>
                 </div>
                 <div class="panel-body">
                     <p class="help-block" data-i18n="ip_location.admin.actions_help"></p>
@@ -119,10 +126,16 @@
                             data-i18n="[title]ip_location.admin.clear_cache_tip">
                         <span data-i18n="ip_location.admin.clear_cache"></span>
                     </button>
-                    <a class="btn btn-default btn-sm" href="<?php echo conf('subdirectory'); ?>index.php?/show/listing/ip_location/ip_location">
+                    <a class="btn btn-default btn-sm"
+                       href="<?php echo conf('subdirectory'); ?>index.php?/show/listing/ip_location/ip_location"
+                       data-toggle="tooltip" data-placement="top"
+                       data-i18n="[title]ip_location.admin.open_listing_tip">
                         <span data-i18n="ip_location.admin.open_listing"></span>
                     </a>
-                    <a class="btn btn-default btn-sm" href="<?php echo conf('subdirectory'); ?>index.php?/show/report/ip_location/ip_location">
+                    <a class="btn btn-default btn-sm"
+                       href="<?php echo conf('subdirectory'); ?>index.php?/show/report/ip_location/ip_location"
+                       data-toggle="tooltip" data-placement="top"
+                       data-i18n="[title]ip_location.admin.open_report_tip">
                         <span data-i18n="ip_location.admin.open_report"></span>
                     </a>
                 </div>
@@ -171,6 +184,26 @@ $(document).on('appReady', function () {
 
     var esc = function (s) {
         return $('<div>').text(s == null ? '' : String(s)).html();
+    };
+
+    var tipLabel = function (labelKey, tipKey) {
+        return '<span class="ip-loc-tip" data-toggle="tooltip" data-placement="top" title="'
+            + esc(i18n.t(tipKey)) + '">'
+            + esc(i18n.t(labelKey)) + '</span>';
+    };
+
+    var initTips = function ($root) {
+        ($root || $(document)).find('[data-toggle="tooltip"]').each(function () {
+            var $el = $(this);
+            if ($el.data('bs.tooltip')) {
+                $el.tooltip('destroy');
+            }
+            // Honor data-placement (toolbar uses bottom so tips are not clipped under the navbar).
+            $el.tooltip({
+                placement: $el.attr('data-placement') || 'top',
+                container: 'body'
+            });
+        });
     };
 
     var yesNo = function (on) {
@@ -222,59 +255,59 @@ $(document).on('appReady', function () {
             : '<span class="label label-warning">' + esc(i18n.t('ip_location.admin.provider_unset')) + '</span>';
 
         $('#ip-loc-service tbody').html(
-            row(i18n.t('ip_location.admin.provider'), providerCell)
-            + row(i18n.t('ip_location.admin.configured'), yesNo(!!d.configured))
-            + row(i18n.t('ip_location.admin.allow_client_geo'), yesNo(!!d.allow_client_geo))
-            + row(i18n.t('ip_location.admin.cache_ttl'), esc(d.cache_ttl_days) + ' ' + esc(i18n.t('ip_location.admin.days')))
-            + row(i18n.t('ip_location.admin.device_ttl'), esc(d.device_ttl_days) + ' ' + esc(i18n.t('ip_location.admin.days')))
-            + row(i18n.t('ip_location.admin.serial_cap'), esc(d.serial_resolve_cap))
+            row(tipLabel('ip_location.admin.provider', 'ip_location.admin.provider_tip'), providerCell)
+            + row(tipLabel('ip_location.admin.configured', 'ip_location.admin.configured_tip'), yesNo(!!d.configured))
+            + row(tipLabel('ip_location.admin.allow_client_geo', 'ip_location.admin.allow_client_geo_tip'), yesNo(!!d.allow_client_geo))
+            + row(tipLabel('ip_location.admin.cache_ttl', 'ip_location.admin.cache_ttl_tip'),
+                esc(d.cache_ttl_days) + ' ' + esc(i18n.t('ip_location.admin.days')))
+            + row(tipLabel('ip_location.admin.device_ttl', 'ip_location.admin.device_ttl_tip'),
+                esc(d.device_ttl_days) + ' ' + esc(i18n.t('ip_location.admin.days')))
+            + row(tipLabel('ip_location.admin.serial_cap', 'ip_location.admin.serial_cap_tip'), esc(d.serial_resolve_cap))
         );
 
         var backoffCell = d.backoff_active
             ? '<span class="label label-warning">' + esc(i18n.t('ip_location.admin.backoff_yes')) + '</span> '
-                + '<span title="' + esc(moment.unix(d.backoff_until).format('llll')) + '">'
+                + '<span class="ip-loc-tip" data-toggle="tooltip" data-placement="top" title="'
+                + esc(moment.unix(d.backoff_until).format('llll')) + '">'
                 + esc(moment.unix(d.backoff_until).fromNow()) + '</span>'
             : '<span class="label label-success">' + esc(i18n.t('ip_location.admin.backoff_no')) + '</span>';
 
         $('#ip-loc-budget tbody').html(
-            row(i18n.t('ip_location.admin.budget_used'), esc(d.budget_used) + ' / ' + esc(d.daily_budget))
-            + row(i18n.t('ip_location.admin.budget_left'), esc(d.budget_left))
-            + row(i18n.t('ip_location.admin.backoff'), backoffCell)
+            row(tipLabel('ip_location.admin.budget_used', 'ip_location.admin.budget_used_tip'),
+                esc(d.budget_used) + ' / ' + esc(d.daily_budget))
+            + row(tipLabel('ip_location.admin.budget_left', 'ip_location.admin.budget_left_tip'), esc(d.budget_left))
+            + row(tipLabel('ip_location.admin.backoff', 'ip_location.admin.backoff_tip'), backoffCell)
         );
 
-        var hitRateLabel = '<span data-toggle="tooltip" data-placement="top" title="'
-            + esc(i18n.t('ip_location.admin.cache_hit_rate_tip')) + '">'
-            + esc(i18n.t('ip_location.admin.cache_hit_rate')) + '</span>';
         var hitRateVal = (d.lookup_hit_pct === null || d.lookup_hit_pct === undefined)
             ? '<span class="text-muted">—</span>'
             : esc(d.lookup_hit_pct) + '%';
-        var hitsMissesLabel = '<span data-toggle="tooltip" data-placement="top" title="'
-            + esc(i18n.t('ip_location.admin.cache_hits_misses_tip')) + '">'
-            + esc(i18n.t('ip_location.admin.cache_hits_misses')) + '</span>';
         var hitsMissesVal = esc(d.lookup_hits_today) + ' / ' + esc(d.lookup_misses_today)
             + ' <span class="text-muted">(' + esc(d.lookup_total_today) + ')</span>';
 
         $('#ip-loc-cache tbody').html(
-            row(i18n.t('ip_location.admin.cache_total'), esc(d.cache_total))
-            + row(i18n.t('ip_location.admin.cache_ok'), esc(d.cache_ok))
-            + row(i18n.t('ip_location.admin.cache_ok_provider'), esc(d.cache_ok_current_provider))
-            + row(i18n.t('ip_location.admin.cache_pending'), esc(d.cache_pending))
-            + row(i18n.t('ip_location.admin.cache_negative'), esc(d.cache_negative))
-            + row(hitRateLabel, hitRateVal)
-            + row(hitsMissesLabel, hitsMissesVal)
+            row(tipLabel('ip_location.admin.cache_total', 'ip_location.admin.cache_total_tip'), esc(d.cache_total))
+            + row(tipLabel('ip_location.admin.cache_ok', 'ip_location.admin.cache_ok_tip'), esc(d.cache_ok))
+            + row(tipLabel('ip_location.admin.cache_ok_provider', 'ip_location.admin.cache_ok_provider_tip'),
+                esc(d.cache_ok_current_provider))
+            + row(tipLabel('ip_location.admin.cache_pending', 'ip_location.admin.cache_pending_tip'), esc(d.cache_pending))
+            + row(tipLabel('ip_location.admin.cache_negative', 'ip_location.admin.cache_negative_tip'), esc(d.cache_negative))
+            + row(tipLabel('ip_location.admin.cache_hit_rate', 'ip_location.admin.cache_hit_rate_tip'), hitRateVal)
+            + row(tipLabel('ip_location.admin.cache_hits_misses', 'ip_location.admin.cache_hits_misses_tip'), hitsMissesVal)
         );
-        $('#ip-loc-cache [data-toggle="tooltip"]').tooltip({
-            placement: 'top',
-            container: 'body'
-        });
 
         $('#ip-loc-devices tbody').html(
-            row(i18n.t('ip_location.admin.device_rows'), esc(d.device_rows))
-            + row(i18n.t('ip_location.admin.device_ips'), esc(d.device_distinct_ips))
-            + row(i18n.t('ip_location.admin.device_located'), esc(d.device_with_location))
-            + row(i18n.t('ip_location.admin.device_pending'), esc(d.device_geo_pending))
-            + row(i18n.t('ip_location.admin.device_pending_ips'), esc(d.device_geo_pending_ips))
+            row(tipLabel('ip_location.admin.device_rows', 'ip_location.admin.device_rows_tip'), esc(d.device_rows))
+            + row(tipLabel('ip_location.admin.device_ips', 'ip_location.admin.device_ips_tip'), esc(d.device_distinct_ips))
+            + row(tipLabel('ip_location.admin.device_located', 'ip_location.admin.device_located_tip'),
+                esc(d.device_with_location))
+            + row(tipLabel('ip_location.admin.device_pending', 'ip_location.admin.device_pending_tip'),
+                esc(d.device_geo_pending))
+            + row(tipLabel('ip_location.admin.device_pending_ips', 'ip_location.admin.device_pending_ips_tip'),
+                esc(d.device_geo_pending_ips))
         );
+
+        initTips($('#ip-loc-service, #ip-loc-budget, #ip-loc-cache, #ip-loc-devices'));
 
         // Allow Update clients during backoff — server still applies warm cache; API pass stops itself.
         $('#ip-loc-backfill').prop('disabled', !d.configured || running);
@@ -580,7 +613,8 @@ $(document).on('appReady', function () {
         runClearGeoCache();
     });
 
-    $('[data-toggle="tooltip"]').tooltip({ placement: 'top', container: 'body' });
+    var $page = $('.ip-loc-admin-toolbar').closest('.container');
+    initTips($page);
     loadStatus();
 });
 </script>
@@ -609,10 +643,16 @@ $(document).on('appReady', function () {
     font-family: inherit;
     font-style: normal;
     line-height: 1.4;
-    cursor: default;
-}
-.ip-loc-loop-label {
     cursor: help;
+}
+.ip-loc-tip,
+.panel-title[data-toggle="tooltip"] {
+    cursor: help;
+    border-bottom: 1px dotted transparent;
+}
+.ip-loc-tip:hover,
+.panel-title[data-toggle="tooltip"]:hover {
+    border-bottom-color: rgba(0, 0, 0, 0.35);
 }
 .ip-loc-limit-label select {
     display: inline-block;

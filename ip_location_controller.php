@@ -290,7 +290,8 @@ class Ip_location_controller extends Module_controller
         if (function_exists('require_authorized_serial')) {
             require_authorized_serial($serial_number);
         } elseif (! authorized_for_serial($serial_number)) {
-            jsonError('Not authorized for serial number', 403);
+            jsonView(['error' => 'Not authorized'], 403);
+            return;
         }
 
         $select = [

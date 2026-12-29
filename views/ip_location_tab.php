@@ -1,12 +1,11 @@
 <?php
-require_once dirname(__DIR__) . '/lib/leaflet_assets.php';
-$leaflet = ip_location_leaflet_assets();
+$leafletBase = conf('subdirectory') . 'assets/leaflet/';
 $tracestrackKey = trim((string) env('TRACESTRACK_API_KEY', ''));
 if ($tracestrackKey !== '' && ! preg_match('/^[A-Za-z0-9_-]+$/', $tracestrackKey)) {
     $tracestrackKey = '';
 }
 ?>
-<link rel="stylesheet" href="<?= htmlspecialchars($leaflet['css'], ENT_QUOTES, 'UTF-8') ?>">
+<link rel="stylesheet" href="<?= htmlspecialchars($leafletBase, ENT_QUOTES, 'UTF-8') ?>leaflet.css">
 
 <div id="lister" style="font-size: large; float: right;">
     <a href="/show/listing/ip_location/ip_location" title="List">
@@ -36,13 +35,13 @@ if ($tracestrackKey !== '' && ! preg_match('/^[A-Za-z0-9_-]+$/', $tracestrackKey
     <span data-i18n="ip_location.map_approx"></span>
 </p>
 
-<script src="<?= htmlspecialchars($leaflet['js'], ENT_QUOTES, 'UTF-8') ?>"></script>
+<script src="<?= htmlspecialchars($leafletBase, ENT_QUOTES, 'UTF-8') ?>leaflet.js"></script>
 <script>
 $(document).on('appReady', function(){
     var COUNTRY_MAP_CACHE_KEY = 'ip_location_country_map_v1';
     var $ipLocationCnt = $('ul.client-tabs #ip-location-cnt');
     var $countryFlag = $('#country-flag');
-    var leafletImagePath = <?= json_encode($leaflet['image_path'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var leafletBase = <?= json_encode($leafletBase, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     var tracesKey = <?= json_encode($tracestrackKey, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     var useTraces = !!tracesKey;
     var tabMap = null;
@@ -216,7 +215,7 @@ $(document).on('appReady', function(){
             return tabMap;
         }
 
-        L.Icon.Default.imagePath = leafletImagePath;
+        L.Icon.Default.imagePath = leafletBase + 'images/';
         tabMap = L.map(mapEl, { scrollWheelZoom: false });
         mapEl.addEventListener('wheel', function(e) {
             if (!(e.ctrlKey || e.metaKey)) {

@@ -2,6 +2,6 @@
     "name": "ofirgalcon/ip_location",
     "description": "IP location module for MunkiReport (server-side ipinfo / MaxMind GeoLite + IP cache).",
     "license": "MIT",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "homepage": "https://github.com/ofirgalcon/ip_location"
 }
